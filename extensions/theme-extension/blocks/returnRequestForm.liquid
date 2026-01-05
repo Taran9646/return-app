@@ -1,0 +1,463 @@
+{% assign form_title = block.settings.form_title %}
+{% assign form_description = block.settings.form_description %}
+{% assign order_number_label = block.settings.order_number_label %}
+{% assign email_label = block.settings.email_label %}
+{% assign return_reason_label = block.settings.return_reason_label %}
+{% assign notes_label = block.settings.notes_label %}
+{% assign submit_button_text = block.settings.submit_button_text %}
+{% assign success_message = block.settings.success_message %}
+{% assign error_message = block.settings.error_message %}
+
+<style>
+  .return-request-form {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .return-request-form__header {
+    margin-bottom: 2rem;
+  }
+
+  .return-request-form__title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: rgb(var(--color-foreground));
+  }
+
+  .return-request-form__description {
+    font-size: 1rem;
+    color: rgba(var(--color-foreground), 0.75);
+    line-height: 1.5;
+  }
+
+  .return-request-form__field {
+    margin-bottom: 1.5rem;
+  }
+
+  .return-request-form__label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: rgb(var(--color-foreground));
+  }
+
+  .return-request-form__input,
+  .return-request-form__textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid rgba(var(--color-foreground), 0.2);
+    border-radius: 4px;
+    font-size: 1rem;
+    font-family: inherit;
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    transition: border-color 0.2s ease;
+  }
+
+  .return-request-form__input:focus,
+  .return-request-form__textarea:focus {
+    outline: none;
+    border-color: rgb(var(--color-foreground));
+  }
+
+  .return-request-form__textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .return-request-form__button {
+    width: 100%;
+    padding: 1rem;
+    background-color: rgb(var(--color-button));
+    color: rgb(var(--color-button-text));
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .return-request-form__button:hover:not(:disabled) {
+    background-color: rgba(var(--color-button), 0.85);
+  }
+
+  .return-request-form__button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .return-request-form__message {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .return-request-form__message--success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+
+  .return-request-form__message--error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+
+  .return-request-form__message--visible {
+    display: block;
+  }
+
+  .return-request-form__loading {
+    display: inline-block;
+    margin-left: 0.5rem;
+  }
+
+  .return-request-form__loading::after {
+    content: '';
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner 0.75s linear infinite;
+  }
+
+  @keyframes spinner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<div class="return-request-form">
+  <div class="return-request-form__header">
+    <h2 class="return-request-form__title">{{ form_title }}</h2>
+    <p class="return-request-form__description">{{ form_description }}</p>
+  </div>
+
+  <div id="success-message" class="return-request-form__message return-request-form__message--success">
+    {{ success_message }}
+  </div>
+
+  <div id="error-message" class="return-request-form__message return-request-form__message--error">
+    {{ error_message }}
+  </div>
+
+  <form id="return-request-form">
+    <div class="return-request-form__field">
+      <label for="order-number" class="return-request-form__label">
+        {{ order_number_label }} <span style="color: #d32f2f;">*</span>
+      </label>
+      <input
+        type="text"
+        id="order-number"
+        name="orderNumber"
+        class="return-request-form__input"
+        required
+        placeholder="#1001"
+      />
+    </div>
+
+    <div class="return-request-form__field">
+      <label for="email" class="return-request-form__label">
+        {{ email_label }} <span style="color: #d32f2f;">*</span>
+      </label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        class="return-request-form__input"
+        required
+        placeholder="customer@example.com"
+      />
+    </div>
+
+    <div class="return-request-form__field">
+      <label for="return-reason" class="return-request-form__label">
+        {{ return_reason_label }} <span style="color: #d32f2f;">*</span>
+      </label>
+      <input
+        type="text"
+        id="return-reason"
+        name="returnReason"
+        class="return-request-form__input"
+        required
+        placeholder="e.g., Wrong size, Defective product"
+      />
+    </div>
+
+    <div class="return-request-form__field">
+      <label for="notes" class="return-request-form__label">
+        {{ notes_label }}
+      </label>
+      <textarea
+        id="notes"
+        name="notes"
+        class="return-request-form__textarea"
+        placeholder="Any additional details..."
+      ></textarea>
+    </div>
+
+    <button type="submit" id="submit-button" class="return-request-form__button">
+      {{ submit_button_text }}
+    </button>
+  </form>
+</div>
+
+<!-- Load the Gadget API client library asynchronously -->
+<!-- The defer attribute ensures the script loads after HTML parsing but before DOMContentLoaded -->
+<script defer src="https://returnplus--development.gadget.app/api/client/web.min.js"></script>
+
+<script>
+// Wait for the HTML document to be fully loaded and parsed
+// This ensures both the DOM is ready and our deferred Gadget script is loaded
+document.addEventListener("DOMContentLoaded", () => {
+  // Initialize the Gadget API client
+  // This creates a new instance of the Gadget client that we can use to interact with our backend
+  // Any part of this extension that needs to interact with Gadget should wait until the client is initialized
+  // The `shopId` property sets up the session to be associated with the shop that is currently loaded. `shop.id` is a Liquid variable that is automatically available in the Shopify theme context.
+  window.api = new ReturnplusClient({
+    browserSession: {
+      shopId: {{ shop.id }}
+    },
+    /*
+     * The endpoint property is required when using Shopify app proxy.
+     * Shopify app proxy allows your app to serve content through the Shopify store's domain (e.g., yourstore.myshopify.com) by proxying requests to your Gadget API.
+     * This endpoint tells the Gadget client to make requests through the Shopify app proxy instead of directly to the Gadget API, ensuring proper authentication and routing.
+     * Remove the line below if you are no longer using Shopify app proxy.
+     */
+    endpoint: "/apps/returnplus-api"
+  });
+
+  const shopDomain = "{{ shop.myshopify_domain }}";
+
+  /**
+   * Finds an order by its name (order number) for a specific shop
+   * @param {string} orderName - The order number (e.g., "#1001")
+   * @param {string} shopDomain - The shop's myshopifyDomain
+   * @returns {Promise<{ id: string; customer?: { id: string } } | null>}
+   */
+  async function findOrderByName(orderName, shopDomain) {
+    try {
+      const order = await window.api.shopifyOrder.findFirst({
+        filter: {
+          name: { equals: orderName },
+          shop: {
+            myshopifyDomain: { equals: shopDomain }
+          }
+        },
+        select: {
+          id: true,
+          customer: {
+            id: true
+          }
+        }
+      });
+      return order;
+    } catch (error) {
+      console.error("Error finding order:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Finds a customer by email address for a specific shop
+   * @param {string} email - The customer's email address
+   * @param {string} shopDomain - The shop's myshopifyDomain
+   * @returns {Promise<{ id: string } | null>}
+   */
+  async function findCustomerByEmail(email, shopDomain) {
+    try {
+      const customer = await window.api.shopifyCustomer.findFirst({
+        filter: {
+          email: { equals: email },
+          shop: {
+            myshopifyDomain: { equals: shopDomain }
+          }
+        },
+        select: {
+          id: true
+        }
+      });
+      return customer;
+    } catch (error) {
+      console.error("Error finding customer:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Finds a shop by its myshopifyDomain
+   * @param {string} shopDomain - The shop's myshopifyDomain
+   * @returns {Promise<{ id: string } | null>}
+   */
+  async function findShopByDomain(shopDomain) {
+    try {
+      const shop = await window.api.shopifyShop.findFirst({
+        filter: {
+          myshopifyDomain: { equals: shopDomain }
+        },
+        select: {
+          id: true
+        }
+      });
+      return shop;
+    } catch (error) {
+      console.error("Error finding shop:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Creates a new return request record
+   * @param {Object} data - Return request data
+   * @param {string} data.orderId - The order ID
+   * @param {string} data.customerId - The customer ID
+   * @param {string} data.shopId - The shop ID
+   * @param {string} data.returnReason - The reason for return
+   * @param {string} data.returnStatus - The return status (always 'pending' for new submissions)
+   * @returns {Promise<{ success: boolean; error?: string }>}
+   */
+  async function createReturnRequest(data) {
+    try {
+      const result = await window.api.returnRequest.create({
+        order: { _link: data.orderId },
+        customer: { _link: data.customerId },
+        shop: { _link: data.shopId },
+        returnReason: data.returnReason,
+        returnStatus: data.returnStatus
+      });
+
+      if (result.success) {
+        return { success: true };
+      } else {
+        return { success: false, error: "Failed to create return request" };
+      }
+    } catch (error) {
+      console.error("Error creating return request:", error);
+      return { success: false, error: error.message || "An unexpected error occurred" };
+    }
+  }
+
+  // Form submission handler
+  const form = document.getElementById("return-request-form");
+  const submitButton = document.getElementById("submit-button");
+  const successMessage = document.getElementById("success-message");
+  const errorMessage = document.getElementById("error-message");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    // Hide previous messages
+    successMessage.classList.remove("return-request-form__message--visible");
+    errorMessage.classList.remove("return-request-form__message--visible");
+
+    // Get form values
+    const orderNumber = document.getElementById("order-number").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const returnReason = document.getElementById("return-reason").value.trim();
+    const notes = document.getElementById("notes").value.trim();
+
+    // Show loading state
+    const originalButtonText = submitButton.innerHTML;
+    submitButton.disabled = true;
+    submitButton.innerHTML = 'Processing<span class="return-request-form__loading"></span>';
+
+    try {
+      // Find the order by name
+      const order = await findOrderByName(orderNumber, shopDomain);
+      if (!order) {
+        errorMessage.classList.add("return-request-form__message--visible");
+        return;
+      }
+
+      // Find the customer by email
+      const customer = await findCustomerByEmail(email, shopDomain);
+      if (!customer) {
+        errorMessage.classList.add("return-request-form__message--visible");
+        return;
+      }
+
+      // Verify that the customer on the order matches the email provided
+      if (order.customer && order.customer.id !== customer.id) {
+        errorMessage.classList.add("return-request-form__message--visible");
+        return;
+      }
+
+      // Find the shop by domain
+      const shop = await findShopByDomain(shopDomain);
+      if (!shop) {
+        errorMessage.textContent = "Unable to process request. Please try again later.";
+        errorMessage.classList.add("return-request-form__message--visible");
+        return;
+      }
+
+      // Create return request
+      const finalReturnReason = notes ? `${returnReason} - ${notes}` : returnReason;
+      const result = await createReturnRequest({
+        orderId: order.id,
+        customerId: customer.id,
+        shopId: shop.id,
+        returnReason: finalReturnReason,
+        returnStatus: "pending"
+      });
+
+      if (result.success) {
+        successMessage.classList.add("return-request-form__message--visible");
+        form.reset();
+      } else {
+        errorMessage.textContent = result.error || "{{ error_message }}";
+        errorMessage.classList.add("return-request-form__message--visible");
+      }
+    } catch (error) {
+      console.error("Form submission error:", error);
+      errorMessage.textContent = "An unexpected error occurred. Please try again.";
+      errorMessage.classList.add("return-request-form__message--visible");
+    } finally {
+      // Restore button state
+      submitButton.disabled = false;
+      submitButton.innerHTML = originalButtonText;
+    }
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Return Request Form",
+  "target": "section",
+  "settings": [
+    { "type": "text", "label": "Form Title", "id": "form_title", "default": "Return Request" },
+    {
+      "type": "textarea",
+      "label": "Form Description",
+      "id": "form_description",
+      "default": "Please fill out the form below to request a return for your order."
+    },
+    { "type": "text", "label": "Order Number Label", "id": "order_number_label", "default": "Order Number" },
+    { "type": "text", "label": "Email Label", "id": "email_label", "default": "Email Address" },
+    { "type": "text", "label": "Return Reason Label", "id": "return_reason_label", "default": "Reason for Return" },
+    { "type": "text", "label": "Notes Label", "id": "notes_label", "default": "Additional Notes (Optional)" },
+    { "type": "text", "label": "Submit Button Text", "id": "submit_button_text", "default": "Submit Return Request" },
+    {
+      "type": "textarea",
+      "label": "Success Message",
+      "id": "success_message",
+      "default": "Your return request has been submitted successfully! We will review it and get back to you soon."
+    },
+    {
+      "type": "textarea",
+      "label": "Error Message",
+      "id": "error_message",
+      "default": "We couldn't find an order with that order number and email. Please check your information and try again."
+    }
+  ]
+}
+{% endschema %}
